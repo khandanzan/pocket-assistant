@@ -1758,11 +1758,15 @@ function HabitsSection({ data, setData }) {
     setConfirmDelete(null);
   }
 
-  // Show first 7 days from habit start: day 1 (left) → day 7 (right)
+  // Show the current seven-day window, keeping the first days visible for new habits.
   function getLast7(habit) {
     const startDate = new Date(habit.startDate + "T12:00:00");
+    const firstVisible = new Date();
+    firstVisible.setHours(12, 0, 0, 0);
+    firstVisible.setDate(firstVisible.getDate() - 6);
+    if (firstVisible < startDate) firstVisible.setTime(startDate.getTime());
     return Array(7).fill(null).map((_, i) => {
-      const d = new Date(startDate);
+      const d = new Date(firstVisible);
       d.setDate(d.getDate() + i);
       const ds = d.toISOString().slice(0, 10);
       const isFuture = d > new Date();
@@ -1967,8 +1971,9 @@ function HomeSection({ data, profile, setTab }) {
       const [, mm, dd] = b.date.split("-");
       const thisYear = now.getFullYear();
       let bday = new Date(`${thisYear}-${mm}-${dd}`);
-      if (bday < now) bday = new Date(`${thisYear + 1}-${mm}-${dd}`);
-      const daysLeft = Math.ceil((bday - now) / 86400000);
+      const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (bday < todayDate) bday = new Date(`${thisYear + 1}-${mm}-${dd}`);
+      const daysLeft = Math.round((bday - todayDate) / 86400000);
       return { ...b, daysLeft };
     })
     .filter(b => b.daysLeft <= 30)
@@ -2834,7 +2839,7 @@ export default function App() {
       {/* Header — iOS large title style */}
       <div style={{
         flexShrink: 0,
-        background: "rgba(0,0,0,0.85)",
+        background: theme === "light" ? "rgba(255,255,255,0.92)" : "rgba(0,0,0,0.85)",
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderBottom: `0.5px solid ${COLORS.border}`,
         paddingTop: `calc(${safeTop} + 10px)`,
@@ -2892,7 +2897,7 @@ export default function App() {
       {/* Bottom Nav — iOS tab bar */}
       <div style={{
         flexShrink: 0,
-        background: "rgba(28,28,30,0.92)",
+        background: theme === "light" ? "rgba(255,255,255,0.92)" : "rgba(28,28,30,0.92)",
         backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
         borderTop: `0.5px solid ${COLORS.border}`,
         display: "flex",
